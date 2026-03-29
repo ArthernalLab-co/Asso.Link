@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Asso.Link — Insertion Professionnelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ─── RESET & ROOT ─────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+
+:root {
+  --noir:       #080808;
+  --noir-soft:  #111111;
+  --charbon:    #1A1A1A;
+  --graphite:   #2E2E2E;
+  --or:         #C9A84C;
+  --or-clair:   #E2C97E;
+  --or-pale:    #F0E4B8;
+  --creme:      #F5F0E6;
+  --creme-dark: #EDE5D4;
+  --gris:       #7A7A7A;
+  --gris-clair: #3A3A3A;
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans:  'Jost', sans-serif;
+  --font-caps:  'Cinzel', serif;
+}
+
+body {
+  background: var(--noir);
+  color: var(--creme);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSEUR ──────────────────────────────────────────────── */
+#cur {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--or);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .25s ease, height .25s ease, background .25s ease;
+  mix-blend-mode: difference;
+}
+#cur.big { width: 48px; height: 48px; background: rgba(201,168,76,.18); }
+
+/* ─── GRAIN OVERLAY ────────────────────────────────────────── */
+#grain {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9990;
+  opacity: .032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ─── LOADER / INTRO ───────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--noir);
+  z-index: 9000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px;
+  transition: opacity .9s ease, visibility .9s ease;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+
+.loader-logo {
+  display: flex; align-items: center; gap: 18px;
+  opacity: 0; animation: fadeIn 1s ease .3s forwards;
+}
+
+.loader-svg { width: 64px; height: 64px; }
+
+.loader-wordmark {
+  font-family: var(--font-serif);
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--creme);
+  line-height: 1;
+}
+.loader-wordmark span { color: var(--or); }
+
+.loader-bar {
+  width: 200px; height: 1px;
+  background: var(--graphite);
+  position: relative;
+  overflow: hidden;
+  opacity: 0; animation: fadeIn .6s ease .8s forwards;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--or);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: loadBar 1.4s cubic-bezier(.4,0,.2,1) 1s forwards;
+}
+@keyframes loadBar { to { transform: scaleX(1); } }
+
+.loader-tagline {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--or);
+  text-transform: uppercase;
+  opacity: 0; animation: fadeIn .6s ease 1.6s forwards;
+}
+
+/* ─── NAVIGATION ───────────────────────────────────────────── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 28px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: padding .4s ease, background .4s ease;
+}
+#nav.compact {
+  padding: 16px 60px;
+  background: rgba(8,8,8,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(201,168,76,.1);
+}
+
+.nav-brand {
+  display: flex; align-items: center; gap: 14px;
+}
+.nav-brand-svg { width: 32px; height: 32px; }
+.nav-brand-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--creme);
+  letter-spacing: .5px;
+}
+.nav-brand-name span { color: var(--or); }
+
+.nav-dots {
+  display: flex; gap: 10px; align-items: center;
+}
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,.4);
+  cursor: none;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.nav-dot.active, .nav-dot:hover {
+  background: var(--or);
+  border-color: var(--or);
+  transform: scale(1.4);
+}
+
+.nav-menu {
+  display: flex; gap: 36px; align-items: center;
+}
+.nav-menu a, .nav-menu-item {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: rgba(245,240,230,.45);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color .2s;
+  cursor: none;
+}
+.nav-menu a:hover, .nav-menu-item:hover { color: var(--or); }
+.btn-or[onclick] { cursor: none; display: inline-block; }
+
+/* ─── SECTIONS GÉNÉRALES ───────────────────────────────────── */
+section {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.section-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 60px;
+  height: 100%;
+}
+
+/* Ornement séparateur */
+.ornement {
+  display: flex; align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.ornement-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--or)); max-width: 60px; }
+.ornement-diamond {
+  width: 6px; height: 6px;
+  background: var(--or);
+  transform: rotate(45deg);
+}
+.ornement-text {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+}
+
+/* Section title */
+.s-title {
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 5.5vw, 80px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -.5px;
+  color: var(--creme);
+}
+.s-title em { font-style: italic; color: var(--or); }
+
+.s-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: rgba(245,240,230,.55);
+  max-width: 560px;
+}
+
+/* ─── REVEAL ANIMATIONS ────────────────────────────────────── */
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeLeft { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:translateX(0); } }
+@keyframes scaleIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+
+.reveal { opacity:0; transform:translateY(28px); transition: opacity .85s cubic-bezier(.25,.46,.45,.94), transform .85s cubic-bezier(.25,.46,.45,.94); }
+.reveal.in { opacity:1; transform:none; }
+.reveal.d1 { transition-delay:.1s; }
+.reveal.d2 { transition-delay:.2s; }
+.reveal.d3 { transition-delay:.3s; }
+.reveal.d4 { transition-delay:.4s; }
+.reveal.d5 { transition-delay:.5s; }
+.reveal.d6 { transition-delay:.6s; }
+
+/* ══════════════════════════════════════════════════════════════
+   §1  HERO
+══════════════════════════════════════════════════════════════ */
+#hero {
+  background: var(--noir);
+  display: flex; align-items: center;
+  min-height: 100vh;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 70% at 75% 40%, rgba(201,168,76,.055) 0%, transparent 65%),
+    radial-gradient(ellipse 30% 50% at 10% 90%, rgba(201,168,76,.03) 0%, transparent 55%);
+}
+
+/* Grille de fond en perspective */
+.hero-grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,.04) 1px, transparent 1px);
+  background-size: 100px 100px;
+  mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 75%);
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 160px 60px 100px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 40px;
+  opacity: 0; animation: fadeLeft .9s ease .3s forwards;
+}
+.hero-eyebrow-line { width: 48px; height: 1px; background: var(--or); }
+.hero-eyebrow-text {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--or);
+  text-transform: uppercase;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(52px, 7.5vw, 110px);
+  font-weight: 300;
+  line-height: 1.0;
+  letter-spacing: -1px;
+  color: var(--creme);
+  margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 1s ease .55s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--or);
+  display: block;
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(245,240,230,.45);
+  max-width: 500px;
+  margin-bottom: 64px;
+  opacity: 0; animation: fadeUp 1s ease .75s forwards;
+}
+
+.hero-cta-row {
+  display: flex; align-items: center; gap: 48px;
+  opacity: 0; animation: fadeUp 1s ease .95s forwards;
+}
+
+.btn-or {
+  font-family: var(--font-caps);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--noir);
+  background: var(--or);
+  padding: 18px 40px;
+  text-decoration: none;
+  cursor: none;
+  transition: background .25s, transform .25s;
+  display: inline-block;
+}
+.btn-or:hover { background: var(--or-clair); transform: translateY(-2px); }
+
+.hero-scroll-cue {
+  display: flex; align-items: center; gap: 12px;
+  color: rgba(245,240,230,.3);
+}
+.hero-scroll-cue span {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.scroll-tick {
+  width: 1px; height: 44px;
+  background: linear-gradient(to bottom, var(--or), transparent);
+  animation: scrollTick 2.2s ease-in-out infinite;
+}
+@keyframes scrollTick { 0%,100%{opacity:.25} 50%{opacity:1} }
+
+/* Stats flottantes hero */
+.hero-stats {
+  position: absolute;
+  right: 60px; bottom: 80px;
+  display: flex; flex-direction: column; gap: 32px;
+  opacity: 0; animation: fadeIn 1s ease 1.3s forwards;
+}
+.hstat { text-align: right; }
+.hstat-num {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 300;
+  color: var(--or);
+  line-height: 1;
+}
+.hstat-label {
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(245,240,230,.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Pont décoratif hero */
+.hero-bridge-deco {
+  position: absolute;
+  right: -80px; top: 50%;
+  transform: translateY(-50%);
+  opacity: .06;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §2  HISTOIRE
+══════════════════════════════════════════════════════════════ */
+#histoire {
+  background: var(--noir-soft);
+  display: flex; align-items: center;
+}
+
+.histoire-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  align-items: start;
+  padding: 140px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.histoire-left { position: sticky; top: 40vh; }
+
+.histoire-number {
+  font-family: var(--font-serif);
+  font-size: 180px;
+  font-weight: 300;
+  color: rgba(201,168,76,.06);
+  line-height: 1;
+  position: absolute;
+  top: -60px; left: -20px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.histoire-right {
+  display: flex; flex-direction: column; gap: 64px;
+}
+
+.story-beat {
+  position: relative;
+  padding-left: 32px;
+}
+
+.story-beat::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12px;
+  width: 1px; height: calc(100% + 64px);
+  background: linear-gradient(to bottom, var(--or), transparent);
+}
+
+.story-beat:last-child::before { display: none; }
+
+.story-beat-dot {
+  position: absolute;
+  left: -4px; top: 10px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--or);
+  box-shadow: 0 0 0 4px rgba(201,168,76,.15);
+}
+
+.story-beat-label {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.story-beat-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--creme);
+  line-height: 1.25;
+  margin-bottom: 16px;
+}
+.story-beat-title em { font-style: italic; color: var(--or); }
+
+.story-beat-body {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(245,240,230,.5);
+}
+
+/* Citation centrale */
+.histoire-quote {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 80px 60px;
+  border-top: 1px solid rgba(201,168,76,.12);
+  border-bottom: 1px solid rgba(201,168,76,.12);
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.quote-mark {
+  font-family: var(--font-serif);
+  font-size: 120px;
+  color: rgba(201,168,76,.1);
+  line-height: .6;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.quote-body {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3.2vw, 42px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--creme);
+  line-height: 1.45;
+  max-width: 800px;
+  margin: 0 auto 28px;
+}
+.quote-body em { color: var(--or); font-style: normal; }
+
+.quote-attr {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--gris);
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §3  PROCESS
+══════════════════════════════════════════════════════════════ */
+#process {
+  background: var(--charbon);
+}
+
+.process-wrap {
+  padding: 140px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Tabs cible */
+.target-tabs {
+  display: flex; gap: 2px;
+  margin: 64px 0 48px;
+  border-bottom: 1px solid rgba(201,168,76,.12);
+}
+
+.ttab {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  background: transparent;
+  border: none;
+  color: rgba(245,240,230,.3);
+  cursor: none;
+  transition: color .25s;
+  position: relative;
+}
+.ttab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: var(--or);
+  transform: scaleX(0);
+  transition: transform .3s ease;
+}
+.ttab.on { color: var(--or); }
+.ttab.on::after { transform: scaleX(1); }
+
+.tab-pane { display: none; }
+.tab-pane.on { display: block; }
+
+/* Steps horizontaux */
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(201,168,76,.08);
+  margin-bottom: 1px;
+}
+
+.step-block {
+  background: var(--noir-soft);
+  padding: 40px 32px;
+  position: relative;
+  transition: background .3s;
+}
+.step-block:hover { background: #1e1e1e; }
+
+.step-block::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--or);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s ease;
+}
+.step-block:hover::after { transform: scaleX(1); }
+
+.step-n {
+  font-family: var(--font-serif);
+  font-size: 60px;
+  font-weight: 300;
+  color: rgba(201,168,76,.1);
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.step-icon-wrap {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(201,168,76,.2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  transition: border-color .3s, background .3s;
+}
+.step-block:hover .step-icon-wrap {
+  border-color: var(--or);
+  background: rgba(201,168,76,.08);
+}
+
+.step-title-s {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--creme);
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+
+.step-body-s {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.4);
+}
+
+.step-badge {
+  display: inline-block;
+  margin-top: 16px;
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid;
+}
+.badge-us { color: var(--or); border-color: rgba(201,168,76,.3); }
+.badge-you { color: rgba(245,240,230,.4); border-color: rgba(245,240,230,.15); }
+
+/* Temps estimé */
+.process-timeline {
+  background: var(--noir);
+  padding: 40px 48px;
+  display: flex; align-items: center; gap: 48px;
+  border: 1px solid rgba(201,168,76,.1);
+  margin-top: 48px;
+}
+.timeline-label {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.timeline-bar {
+  flex: 1;
+  height: 2px;
+  background: var(--graphite);
+  position: relative;
+}
+.timeline-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(to right, var(--or), var(--or-clair));
+}
+.timeline-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px;
+}
+.tm-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--or);
+  border: 2px solid var(--charbon);
+}
+.tm-label {
+  font-size: 11px;
+  color: rgba(245,240,230,.4);
+  white-space: nowrap;
+  margin-top: 12px;
+}
+.timeline-end {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--or);
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §4  ARTHERNAL LINK
+══════════════════════════════════════════════════════════════ */
+#arthernal {
+  background: var(--noir);
+}
+
+.arthernal-wrap {
+  padding: 140px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.arthernal-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 80px;
+  padding-bottom: 80px;
+  border-bottom: 1px solid rgba(201,168,76,.1);
+}
+
+.arthernal-logo-block { }
+
+.arth-logo-name {
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 300;
+  color: var(--creme);
+  line-height: 1;
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+.arth-logo-name span { color: var(--or); font-style: italic; }
+
+.arth-caption {
+  font-family: var(--font-caps);
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  padding: 8px 0;
+  border-top: 1px solid rgba(201,168,76,.2);
+  border-bottom: 1px solid rgba(201,168,76,.2);
+  margin-top: 24px;
+}
+
+.arthernal-desc {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(245,240,230,.45);
+  align-self: end;
+}
+
+/* Grille services */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(201,168,76,.08);
+  margin-bottom: 1px;
+}
+
+.service-card {
+  background: var(--noir-soft);
+  padding: 44px 36px;
+  position: relative;
+  transition: background .3s;
+}
+.service-card:hover { background: #141414; }
+
+.sc-flag {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.sc-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--creme);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.sc-body {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.4);
+  margin-bottom: 28px;
+}
+
+.sc-price {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--or);
+  border-top: 1px solid rgba(201,168,76,.2);
+  padding-top: 20px;
+  line-height: 1;
+}
+.sc-price small {
+  font-size: 13px;
+  color: rgba(245,240,230,.3);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  display: block;
+  margin-top: 6px;
+}
+
+/* Note bas */
+.arthernal-note {
+  display: flex; gap: 20px; align-items: flex-start;
+  background: rgba(201,168,76,.04);
+  border: 1px solid rgba(201,168,76,.12);
+  padding: 32px 40px;
+  margin-top: 48px;
+}
+.an-icon {
+  width: 32px; height: 32px;
+  border: 1px solid var(--or);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.an-text {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.45);
+}
+.an-text strong { color: var(--creme); font-weight: 400; }
+
+/* ══════════════════════════════════════════════════════════════
+   §5  VIVRE L'ASSOCIATION
+══════════════════════════════════════════════════════════════ */
+#vivre {
+  background: var(--noir-soft);
+}
+
+.vivre-wrap {
+  padding: 140px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vivre-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  margin-bottom: 80px;
+  padding-bottom: 80px;
+  border-bottom: 1px solid rgba(201,168,76,.1);
+}
+
+/* Cartes de contribution */
+.contrib-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: rgba(201,168,76,.08);
+  margin-bottom: 48px;
+}
+
+.contrib-card {
+  background: var(--noir);
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.contrib-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, var(--or), transparent);
+}
+
+.cc-num {
+  font-family: var(--font-serif);
+  font-size: 72px;
+  font-weight: 300;
+  color: rgba(201,168,76,.07);
+  position: absolute;
+  top: 16px; right: 24px;
+  line-height: 1;
+  user-select: none;
+}
+
+.cc-tag {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.cc-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--creme);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.cc-body {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: rgba(245,240,230,.45);
+  margin-bottom: 24px;
+}
+
+.cc-detail {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.3);
+  border-left: 1px solid rgba(201,168,76,.2);
+  padding-left: 16px;
+}
+
+/* Mention légale */
+.legal-strip {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: rgba(201,168,76,.03);
+  border: 1px solid rgba(201,168,76,.1);
+  padding: 28px 36px;
+}
+.legal-icon {
+  color: var(--or);
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.legal-text {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.35);
+}
+.legal-text strong { color: rgba(245,240,230,.55); font-weight: 400; }
+
+/* ══════════════════════════════════════════════════════════════
+   §6  FOOTER
+══════════════════════════════════════════════════════════════ */
+#footer {
+  background: #040404;
+  min-height: auto;
+  padding: 100px 60px 60px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr;
+  gap: 80px;
+  max-width: 1200px;
+  margin: 0 auto 80px;
+  padding-bottom: 80px;
+  border-bottom: 1px solid rgba(201,168,76,.08);
+}
+
+.footer-brand-name {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 300;
+  color: var(--creme);
+  letter-spacing: .5px;
+  margin-bottom: 8px;
+}
+.footer-brand-name span { color: var(--or); }
+
+.footer-tagline {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.footer-desc {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(245,240,230,.3);
+  max-width: 300px;
+}
+
+.footer-col-label {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--or);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.footer-list {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.footer-list li {
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(245,240,230,.35);
+  line-height: 1.4;
+}
+.footer-list li strong {
+  color: rgba(245,240,230,.55);
+  font-weight: 400;
+  display: block;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy {
+  font-family: var(--font-caps);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(245,240,230,.2);
+  text-transform: uppercase;
+}
+
+.footer-loi {
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(245,240,230,.2);
+}
+
+/* ─── RESPONSIVE ───────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  #nav { padding: 20px 32px; }
+  #nav.compact { padding: 14px 32px; }
+  .nav-menu { display: none; }
+  .section-inner, .hero-content, .histoire-wrap,
+  .process-wrap, .arthernal-wrap, .vivre-wrap { padding-left: 32px; padding-right: 32px; }
+  .histoire-wrap { grid-template-columns: 1fr; }
+  .histoire-left { position: static; }
+  .histoire-number { display: none; }
+  .arthernal-header { grid-template-columns: 1fr; gap: 40px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .steps-row { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 48px; }
+  .vivre-intro { grid-template-columns: 1fr; gap: 48px; }
+  .contrib-grid { grid-template-columns: 1fr; }
+  .partners-categories { grid-template-columns: 1fr; }
+  .hero-stats { display: none; }
+  #footer { padding: 80px 32px 48px; }
+}
+
+@media (max-width: 640px) {
+  .steps-row { grid-template-columns: 1fr; }
+  .histoire-wrap { padding-top: 100px; padding-bottom: 100px; }
+  .histoire-right { gap: 48px; }
+  .histoire-quote { padding: 60px 32px; }
+  .target-tabs { overflow-x: auto; }
+  .process-timeline { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  body { cursor: auto; }
+  #cur { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Grain -->
+<div id="grain"></div>
+
+<!-- Curseur -->
+<div id="cur"></div>
+
+<!-- ─── LOADER ──────────────────────────────────────────────── -->
+<div id="loader">
+  <div class="loader-logo">
+    <svg class="loader-svg" viewBox="0 0 80 80" fill="none">
+      <path d="M10 58 Q40 12 70 58" stroke="#C9A84C" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <line x1="10" y1="58" x2="10" y2="72" stroke="#F5F0E6" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="70" y1="58" x2="70" y2="72" stroke="#F5F0E6" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="5"  y1="72" x2="75" y2="72" stroke="#F5F0E6" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="27" y1="37" x2="27" y2="72" stroke="#C9A84C" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>
+      <line x1="40" y1="26" x2="40" y2="72" stroke="#C9A84C" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>
+      <line x1="53" y1="37" x2="53" y2="72" stroke="#C9A84C" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>
+      <circle cx="10" cy="46" r="4.5" fill="#C9A84C"/>
+      <circle cx="70" cy="46" r="4.5" fill="#F5F0E6"/>
+    </svg>
+    <div class="loader-wordmark">Asso<span>.Link</span></div>
+  </div>
+  <div class="loader-bar"></div>
+  <div class="loader-tagline">Insertion · Emploi · Dignité</div>
+</div>
+
+<!-- ─── NAVIGATION ──────────────────────────────────────────── -->
+<nav id="nav">
+  <div class="nav-brand">
+    <svg class="nav-brand-svg" viewBox="0 0 80 80" fill="none">
+      <path d="M10 58 Q40 12 70 58" stroke="#C9A84C" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <line x1="10" y1="58" x2="10" y2="72" stroke="#F5F0E6" stroke-width="3" stroke-linecap="round"/>
+      <line x1="70" y1="58" x2="70" y2="72" stroke="#F5F0E6" stroke-width="3" stroke-linecap="round"/>
+      <line x1="5"  y1="72" x2="75" y2="72" stroke="#F5F0E6" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="10" cy="46" r="4" fill="#C9A84C"/>
+      <circle cx="70" cy="46" r="4" fill="#F5F0E6"/>
+    </svg>
+    <span class="nav-brand-name">Asso<span>.Link</span></span>
+  </div>
+
+  <div class="nav-dots" id="navDots">
+    <div class="nav-dot active" data-target="hero" title="Accueil"></div>
+    <div class="nav-dot" data-target="histoire" title="Notre histoire"></div>
+    <div class="nav-dot" data-target="process" title="Comment ça marche"></div>
+    <div class="nav-dot" data-target="arthernal" title="Arthernal Link"></div>
+    <div class="nav-dot" data-target="vivre" title="Vivre l'asso"></div>
+  </div>
+
+  <div class="nav-menu">
+    <span class="nav-menu-item">Histoire</span>
+    <span class="nav-menu-item">Process</span>
+    <span class="nav-menu-item">Arthernal Link</span>
+    <span class="nav-menu-item">Nous rejoindre</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════
+     §1  HERO
+══════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">Association loi 1901 · Poitiers · France entière</span>
+    </div>
+
+    <h1 class="hero-title">
+      Le talent<br>
+      <em>n'attend pas<br>les frontières.</em>
+    </h1>
+
+    <p class="hero-sub">
+      Asso.Link connecte des demandeurs d'asile qualifiés avec des employeurs en tension de recrutement — partout en France. Nous prenons en charge l'intégralité des démarches administratives.
+    </p>
+
+    <div class="hero-cta-row">
+      <span class="btn-or" onclick="document.getElementById('histoire').scrollIntoView({behavior:'smooth'})">Découvrir notre histoire</span>
+      <div class="hero-scroll-cue">
+        <div class="scroll-tick"></div>
+        <span>Défiler</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hstat">
+      <div class="hstat-num">6 mois</div>
+      <div class="hstat-label">seuil légal d'accès au travail</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">4–8 sem.</div>
+      <div class="hstat-label">délai moyen d'autorisation</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">100 %</div>
+      <div class="hstat-label">des démarches prises en charge</div>
+    </div>
+  </div>
+
+  <!-- Pont décoratif -->
+  <div class="hero-bridge-deco">
+    <svg width="600" height="600" viewBox="0 0 80 80" fill="none">
+      <path d="M10 58 Q40 12 70 58" stroke="#C9A84C" stroke-width="1" stroke-linecap="round" fill="none"/>
+      <line x1="10" y1="58" x2="10" y2="72" stroke="#F5F0E6" stroke-width="1" stroke-linecap="round"/>
+      <line x1="70" y1="58" x2="70" y2="72" stroke="#F5F0E6" stroke-width="1" stroke-linecap="round"/>
+      <line x1="5"  y1="72" x2="75" y2="72" stroke="#F5F0E6" stroke-width="1" stroke-linecap="round"/>
+      <line x1="27" y1="37" x2="27" y2="72" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="2 3" opacity=".5"/>
+      <line x1="40" y1="26" x2="40" y2="72" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="2 3" opacity=".5"/>
+      <line x1="53" y1="37" x2="53" y2="72" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="2 3" opacity=".5"/>
+      <circle cx="10" cy="46" r="2" fill="#C9A84C"/>
+      <circle cx="70" cy="46" r="2" fill="#F5F0E6"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     §2  NOTRE HISTOIRE
+══════════════════════════════════════════════════════════════ -->
+<section id="histoire">
+  <div class="histoire-wrap">
+
+    <div class="histoire-left">
+      <div class="histoire-number">02</div>
+      <div class="ornement reveal">
+        <div class="ornement-line"></div>
+        <div class="ornement-diamond"></div>
+        <span class="ornement-text">Notre histoire</span>
+      </div>
+      <h2 class="s-title reveal d1">
+        Née d'un<br>
+        <em>constat<br>inacceptable.</em>
+      </h2>
+      <p class="s-body reveal d2" style="margin-top:28px;">
+        Chaque année en France, des centaines d'embauches n'aboutissent jamais. Non par manque de volonté — mais faute d'un pont entre deux mondes qui se cherchent sans se trouver.
+      </p>
+    </div>
+
+    <div class="histoire-right">
+
+      <div class="story-beat reveal d1">
+        <div class="story-beat-dot"></div>
+        <div class="story-beat-label">La décision · Ce que nous avons choisi de faire</div>
+        <div class="story-beat-title">
+          <em>Nous avons décidé<br>de construire le pont.</em>
+        </div>
+        <div class="story-beat-body">
+          Asso.Link naît de la conviction que l'obstacle n'est pas la compétence — elle existe. L'obstacle n'est pas la volonté d'embauche — elle existe aussi. L'obstacle, c'est la complexité administrative que ni le demandeur d'asile ni l'employeur n'ont les moyens de traverser seuls.
+          <br><br>
+          Nous sommes ce tiers de confiance qui prend en charge ce que personne d'autre ne fait : <strong style="color:var(--creme);">l'intégralité du parcours administratif, des deux côtés de l'embauche.</strong>
+        </div>
+      </div>
+
+      <div class="story-beat reveal d3">
+        <div class="story-beat-dot"></div>
+        <div class="story-beat-label">La méthode · Ce qui nous rend différents</div>
+        <div class="story-beat-title">
+          Domiciliés à Poitiers.<br><em>Actifs sur toute la France.</em>
+        </div>
+        <div class="story-beat-body">
+          Notre force : nous combinons l'agilité d'une association de proximité avec la portée nationale d'un réseau structuré. De Lille à Marseille, de Rennes à Strasbourg — partout où un employeur cherche et où un talent attend, Asso.Link intervient.
+          <br><br>
+          Nous ciblons en priorité les <strong style="color:var(--creme);">métiers en tension</strong> — BTP, restauration, logistique, aide à domicile, numérique, agriculture — là où le besoin est réel, urgent, et où nos interventions ont un impact immédiat et mesurable.
+        </div>
+      </div>
+
+      <div class="story-beat reveal d4">
+        <div class="story-beat-dot"></div>
+        <div class="story-beat-label">La vision · Ce que nous construisons</div>
+        <div class="story-beat-title">
+          <em>L'insertion par le travail,<br>c'est la dignité.</em>
+        </div>
+        <div class="story-beat-body">
+          Nous ne faisons pas de la charité. Nous faisons du lien. Chaque embauche concrétisée, c'est une famille qui trouve sa stabilité, un employeur qui remplit son carnet de commandes, un territoire qui s'enrichit d'une nouvelle énergie. C'est une victoire pour tout le monde.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Citation -->
+  <div class="histoire-quote">
+    <span class="quote-mark reveal">"</span>
+    <p class="quote-body reveal d1">
+      "Derrière chaque dossier administratif se cache un humain avec un métier, une histoire, une fierté. Notre mission : faire en sorte que <em>cette histoire continue</em> — ici, en France."
+    </p>
+    <span class="quote-attr reveal d2">Fondateurs d'Asso.Link · Poitiers</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     §3  COMMENT ÇA MARCHE
+══════════════════════════════════════════════════════════════ -->
+<section id="process">
+  <div class="process-wrap">
+    <div class="ornement reveal">
+      <div class="ornement-line"></div>
+      <div class="ornement-diamond"></div>
+      <span class="ornement-text">Comment ça marche</span>
+    </div>
+    <h2 class="s-title reveal d1">
+      Un processus clair.<br><em>Zéro opacité.</em>
+    </h2>
+    <p class="s-body reveal d2" style="margin-top:20px;">
+      Que vous soyez demandeur d'asile ou employeur, le chemin est lisible, balisé, accompagné. Sélectionnez votre profil.
+    </p>
+
+    <div class="target-tabs reveal d3">
+      <button class="ttab on" onclick="switchTab('candidat',this)">→ Je suis candidat</button>
+      <button class="ttab" onclick="switchTab('employeur',this)">→ Je suis employeur</button>
+    </div>
+
+    <!-- CANDIDAT -->
+    <div class="tab-pane on" id="tab-candidat">
+      <div class="steps-row">
+        <div class="step-block reveal d1">
+          <div class="step-n">01</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <div class="step-title-s">Premier contact gratuit</div>
+          <div class="step-body-s">Vous nous parlez de votre situation — durée de présence, métier, documents disponibles. Aucun jugement. Aucune condition de nationalité.</div>
+          <span class="step-badge badge-us">Pris en charge par Asso.Link</span>
+        </div>
+        <div class="step-block reveal d2">
+          <div class="step-n">02</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          </div>
+          <div class="step-title-s">Constitution du dossier</div>
+          <div class="step-body-s">Nous préparons chaque pièce — CERFA, attestation OFII, formulaires préfectoraux. Vous signez. Nous soumettons.</div>
+          <span class="step-badge badge-us">Pris en charge par Asso.Link</span>
+        </div>
+        <div class="step-block reveal d3">
+          <div class="step-n">03</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+          </div>
+          <div class="step-title-s">Suivi complet</div>
+          <div class="step-body-s">Nous suivons votre dossier à la DRIEETS, gérons les relances, répondons aux demandes de pièces complémentaires. Vous êtes informé à chaque étape.</div>
+          <span class="step-badge badge-us">Pris en charge par Asso.Link</span>
+        </div>
+        <div class="step-block reveal d4">
+          <div class="step-n">04</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+          </div>
+          <div class="step-title-s">Autorisation obtenue</div>
+          <div class="step-body-s">Votre autorisation de travail est accordée. Vous commencez votre emploi. Nous restons disponibles pour toute question durant votre intégration.</div>
+          <span class="step-badge badge-you">Vous commencez à travailler</span>
+        </div>
+      </div>
+
+      <div class="process-timeline reveal">
+        <span class="timeline-label">Durée estimée</span>
+        <div class="timeline-bar">
+          <div class="timeline-fill" style="width:100%"></div>
+          <div class="timeline-marker" style="left:0%"><div class="tm-dot"></div><span class="tm-label">Jour 1</span></div>
+          <div class="timeline-marker" style="left:25%"><div class="tm-dot"></div><span class="tm-label">Semaine 2</span></div>
+          <div class="timeline-marker" style="left:60%"><div class="tm-dot"></div><span class="tm-label">Instruction</span></div>
+          <div class="timeline-marker" style="left:100%"><div class="tm-dot"></div><span class="tm-label">Accord</span></div>
+        </div>
+        <div class="timeline-end">4–8 semaines</div>
+      </div>
+    </div>
+
+    <!-- EMPLOYEUR -->
+    <div class="tab-pane" id="tab-employeur">
+      <div class="steps-row">
+        <div class="step-block reveal d1">
+          <div class="step-n">01</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9"/></svg>
+          </div>
+          <div class="step-title-s">Vous nous soumettez le poste</div>
+          <div class="step-body-s">Description du poste, secteur, localisation. Nous vérifions l'éligibilité et identifions un profil qualifié dans notre réseau national.</div>
+          <span class="step-badge badge-you">Votre action · 30 minutes</span>
+        </div>
+        <div class="step-block reveal d2">
+          <div class="step-n">02</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div class="step-title-s">3 documents seulement</div>
+          <div class="step-body-s">Kbis, contrat de travail, fiche de poste. Moins de deux heures de votre temps. Nous préparons et soumettons tout le reste.</div>
+          <span class="step-badge badge-you">Votre action · ~2 heures</span>
+        </div>
+        <div class="step-block reveal d3">
+          <div class="step-n">03</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+          </div>
+          <div class="step-title-s">Nous gérons tout</div>
+          <div class="step-body-s">Dépôt DRIEETS, instruction, relances, compléments de pièces. Vous recevez une notification dès que l'autorisation est accordée. Aucune action requise de votre part.</div>
+          <span class="step-badge badge-us">Pris en charge par Asso.Link</span>
+        </div>
+        <div class="step-block reveal d4">
+          <div class="step-n">04</div>
+          <div class="step-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="step-title-s">Votre poste est pourvu</div>
+          <div class="step-body-s">DPAE comme pour tout salarié. Votre recrutement est finalisé. Nous demeurons disponibles pour faciliter l'intégration si vous le souhaitez.</div>
+          <span class="step-badge badge-you">Poste pourvu · recrutement réussi</span>
+        </div>
+      </div>
+
+      <div class="process-timeline reveal">
+        <span class="timeline-label">Votre investissement total</span>
+        <div class="timeline-bar">
+          <div class="timeline-fill" style="width:100%"></div>
+          <div class="timeline-marker" style="left:0%"><div class="tm-dot"></div><span class="tm-label">Contact</span></div>
+          <div class="timeline-marker" style="left:20%"><div class="tm-dot"></div><span class="tm-label">Documents</span></div>
+          <div class="timeline-marker" style="left:100%"><div class="tm-dot"></div><span class="tm-label">Recrutement</span></div>
+        </div>
+        <div class="timeline-end">~2h de votre temps</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     §4  ARTHERNAL LINK — ANNEXE CABINET
+══════════════════════════════════════════════════════════════ -->
+<section id="arthernal">
+  <div class="arthernal-wrap">
+    <div class="ornement reveal">
+      <div class="ornement-line"></div>
+      <div class="ornement-diamond"></div>
+      <span class="ornement-text">Partenaire · Cabinet conseil</span>
+    </div>
+
+    <div class="arthernal-header">
+      <div class="arthernal-logo-block reveal">
+        <div class="arth-logo-name">Arthernal<span> Link</span></div>
+        <div class="arth-caption">Cabinet de conseil & placement · Arthernal Labs</div>
+      </div>
+      <div class="arthernal-desc reveal d2">
+        Pour les employeurs qui souhaitent aller plus loin qu'un simple accompagnement administratif, Arthernal Link — cabinet partenaire d'Asso.Link — propose des services professionnels complets de placement et de conseil RH, facturés séparément. Une synergie pensée pour couvrir l'ensemble du parcours d'embauche.
+      </div>
+    </div>
+
+    <div class="services-grid">
+
+      <div class="service-card reveal d1">
+        <div class="sc-flag">Service 01 · Placement</div>
+        <div class="sc-title">Recrutement & Placement de profils</div>
+        <div class="sc-body">Identification, présélection et présentation de candidats qualifiés correspondant précisément à votre besoin. Arthernal Link gère le sourcing, les entretiens de qualification et la mise en relation employeur-candidat.</div>
+        <div class="sc-price">
+          17 % du salaire brut annuel
+          <small>Forfait ou % selon volume · Devis sur demande</small>
+        </div>
+      </div>
+
+      <div class="service-card reveal d2">
+        <div class="sc-flag">Service 02 · RH externalisé</div>
+        <div class="sc-title">Direction RH & Opérationnelle externalisée</div>
+        <div class="sc-body">Pour les TPE et PME sans département RH structuré : pilotage RH externalisé, gestion des procédures, intégration des collaborateurs, suivi de performance. Deux formules selon vos besoins.</div>
+        <div class="sc-price">
+          Formule Essentielle · dès 800 €/mois
+          <small>Formule Pilotage Complet · sur devis · engagement 6 mois minimum</small>
+        </div>
+      </div>
+
+      <div class="service-card reveal d3">
+        <div class="sc-flag">Service 03 · Conseil & Formation</div>
+        <div class="sc-title">Conseil RH & Formation des équipes</div>
+        <div class="sc-body">Webinaires RH « Recruter un demandeur d'asile », formations internes pour équipes DRH, conseil juridique sur le droit du travail des étrangers. Interventions ponctuelles ou programme structuré.</div>
+        <div class="sc-price">
+          Webinaire · dès 300 € HT
+          <small>Formation interne · 1 500 à 3 500 € HT · sur mesure</small>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="arthernal-note reveal">
+      <div class="an-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="an-text">
+        <strong>Architecture claire :</strong> Asso.Link assure gratuitement l'accompagnement administratif des demandeurs d'asile dans le cadre de sa mission associative. Arthernal Link, cabinet conseil indépendant, propose des prestations complémentaires facturées aux employeurs souhaitant un service de recrutement clé en main. Les deux entités sont juridiquement distinctes et complémentaires.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     §5  VIVRE L'ASSOCIATION
+══════════════════════════════════════════════════════════════ -->
+<section id="vivre">
+  <div class="vivre-wrap">
+    <div class="ornement reveal">
+      <div class="ornement-line"></div>
+      <div class="ornement-diamond"></div>
+      <span class="ornement-text">Faire vivre l'association</span>
+    </div>
+
+    <div class="vivre-intro">
+      <div>
+        <h2 class="s-title reveal d1">
+          Asso.Link<br>
+          <em>vit grâce<br>à vous.</em>
+        </h2>
+      </div>
+      <div>
+        <p class="s-body reveal d2" style="margin-top:12px;">
+          Une association loi 1901 ne survit que par l'engagement de ceux qui croient en sa mission. Il existe plusieurs façons, toutes légales et reconnues, de soutenir Asso.Link selon votre situation et vos moyens.
+        </p>
+      </div>
+    </div>
+
+    <div class="contrib-grid">
+
+      <div class="contrib-card reveal d1">
+        <div class="cc-num">I</div>
+        <div class="cc-tag">Membres · Cotisation annuelle</div>
+        <div class="cc-title">Devenir membre actif de l'association</div>
+        <div class="cc-body">La cotisation annuelle vous donne la qualité de membre avec droit de vote en assemblée générale. Vous participez aux décisions et à la vie démocratique d'Asso.Link.</div>
+        <div class="cc-detail">
+          Tarif fixé annuellement par l'assemblée générale · Indicatif : 10 à 50 €/an selon barème solidaire · Déductible à 66 % de l'impôt sur le revenu dans la limite de 20 % du revenu imposable (art. 200 CGI)
+        </div>
+      </div>
+
+      <div class="contrib-card reveal d2">
+        <div class="cc-num">II</div>
+        <div class="cc-tag">Dons · Personnes physiques</div>
+        <div class="cc-title">Faire un don libre à l'association</div>
+        <div class="cc-body">Tout don en faveur d'Asso.Link est libre, ponctuel ou régulier. Il finance directement nos actions terrain : ateliers gratuits, guides multilingues, accompagnement individuel.</div>
+        <div class="cc-detail">
+          Reçu fiscal émis pour tout don · Déductible à 66 % de l'IR (plafond 20 % du revenu) · Exemple : un don de 100 € revient à 34 € après déduction fiscale
+        </div>
+      </div>
+
+      <div class="contrib-card reveal d3">
+        <div class="cc-num">III</div>
+        <div class="cc-tag">Mécénat · Entreprises & organisations</div>
+        <div class="cc-title">Mécénat d'entreprise & compétences</div>
+        <div class="cc-body">Les entreprises et fondations peuvent soutenir Asso.Link par des dons numéraires ou des dons en nature (compétences, locaux, matériel). Un levier RSE puissant, reconnu et traçable.</div>
+        <div class="cc-detail">
+          Déductible à 60 % de l'IS dans la limite de 0,5 % du CA HT (loi Aillagon) · Convention de mécénat fournie · Rapport d'impact annuel communiqué aux mécènes
+        </div>
+      </div>
+
+      <div class="contrib-card reveal d4">
+        <div class="cc-num">IV</div>
+        <div class="cc-tag">Bénévolat · Engagement humain</div>
+        <div class="cc-title">S'engager comme bénévole</div>
+        <div class="cc-body">Juristes, traducteurs, professionnels RH, formateurs, communicants — votre expertise est une ressource précieuse. Le bénévolat de compétences est la forme d'engagement la plus impactante.</div>
+        <div class="cc-detail">
+          Aucune condition financière · Convention de bénévolat formalisée · Assurance couverte par l'association · Attestation de bénévolat délivrée sur demande
+        </div>
+      </div>
+
+    </div>
+
+    <div class="legal-strip reveal">
+      <div class="legal-icon">§</div>
+      <div class="legal-text">
+        <strong>Conformité légale :</strong> Asso.Link est une association loi du 1er juillet 1901, déclarée en préfecture. Tous les mécanismes de soutien décrits ci-dessus (cotisations, dons, mécénat, bénévolat) sont encadrés par les articles 200 et 238 bis du Code Général des Impôts. Les reçus fiscaux sont émis conformément au modèle Cerfa n°11580*03. La capacité à recevoir des dons ouvrant droit à réduction fiscale est confirmée dès lors qu'Asso.Link remplit les critères d'intérêt général (objet non lucratif, gestion désintéressée, activité non concurrentielle).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════════ -->
+<footer id="footer">
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Asso<span>.Link</span></div>
+      <div class="footer-tagline">Insertion · Emploi · Dignité</div>
+      <p class="footer-desc">Association loi 1901 fondée à Poitiers, active sur toute la France. Nous connectons les talents aux opportunités, sans frontières administratives.</p>
+    </div>
+
+    <div>
+      <div class="footer-col-label">L'association</div>
+      <ul class="footer-list">
+        <li>Notre histoire &amp; mission</li>
+        <li>Comment ça marche</li>
+        <li>Faire vivre l'asso</li>
+        <li>Statuts loi 1901</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-label">Informations</div>
+      <ul class="footer-list">
+        <li><strong>Siège social</strong>Poitiers (86), France</li>
+        <li><strong>Intervention</strong>Territoire national</li>
+        <li><strong>Statut</strong>Association loi 1901</li>
+        <li><strong>Cabinet partenaire</strong>Arthernal Link · Arthernal Labs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Asso.Link — Tous droits réservés</span>
+    <span class="footer-loi">Association régie par la loi du 1er juillet 1901 · Poitiers</span>
+  </div>
+</footer>
+
+<!-- ─── SCRIPTS ──────────────────────────────────────────────── -->
+<script>
+/* LOADER */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('done');
+    document.body.style.overflow = 'auto';
+  }, 2600);
+});
+document.body.style.overflow = 'hidden';
+
+/* CURSEUR */
+const cur = document.getElementById('cur');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCur() {
+  cx += (mx - cx) * 0.14;
+  cy += (my - cy) * 0.14;
+  cur.style.left = cx + 'px';
+  cur.style.top  = cy + 'px';
+  requestAnimationFrame(animCur);
+}
+animCur();
+document.querySelectorAll('a,button,.step-block,.service-card,.contrib-card,.partner-cat').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+/* NAV compact */
+const nav = document.getElementById('nav');
+const sections = document.querySelectorAll('section[id]');
+const dots = document.querySelectorAll('.nav-dot');
+
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('compact', window.scrollY > 60);
+
+  /* Dot actif */
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  dots.forEach(d => {
+    d.classList.toggle('active', d.dataset.target === current);
+  });
+});
+
+/* Dots navigation */
+dots.forEach(d => {
+  d.addEventListener('click', () => {
+    document.getElementById(d.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+/* TABS process */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.ttab').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  btn.classList.add('on');
+  /* Re-trigger reveals inside pane */
+  document.querySelectorAll('#tab-' + id + ' .reveal').forEach(el => {
+    el.classList.remove('in');
+    setTimeout(() => el.classList.add('in'), 80);
+  });
+}
+
+/* SCROLL REVEAL */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+</script>
+</body>
+</html>
